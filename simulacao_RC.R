@@ -137,8 +137,8 @@ names(parameters) = c("alpha1", "gamma0_1", "gamma01_1", "gamma11_1",
                       "rho_b01_b11", "rho_b01_b02", "rho_b01_b12",
                       "rho_b11_b02", "rho_b11_b12", "rho_b02_b12")
 
-nsamples = c(100)
-niter = 100
+nsamples = c(100, 500, 1000)
+niter = 1000
 npar = length(parameters)
 
 res.matrix = array(data = NA, dim = c(niter, npar*4, length(nsamples)),
