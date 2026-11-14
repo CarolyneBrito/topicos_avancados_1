@@ -7,16 +7,16 @@
 
 ## [Libraries]
 ## Please install the INLA package in your machine (https://www.r-inla.org/download-install)
-# install.packages("pacman")
-# install.packages("cmprsk")
+install.packages("pacman")
+install.packages("cmprsk")
 #
-# install.packages("BiocManager")
-# if (!requireNamespace("BiocManager", quietly = TRUE))
-#   install.packages("BiocManager")
-# BiocManager::install(c("graph", "Rgraphviz"), dep=TRUE)
+install.packages("BiocManager")
+if (!requireNamespace("BiocManager", quietly = TRUE))
+   install.packages("BiocManager")
+BiocManager::install(c("graph", "Rgraphviz"), dep=TRUE)
 #
-# install.packages("INLAjoint")
-# install.packages("INLA", repos=c(getOption("repos"), INLA="https://inla.r-inla-download.org/R/stable"), dep=TRUE)
+install.packages("INLAjoint")
+install.packages("INLA", repos=c(getOption("repos"), INLA="https://inla.r-inla-download.org/R/stable"), dep=TRUE)
 
 pacman::p_load(survival, joineRML, INLA, INLAjoint, 
                tidyverse, survminer, cmprsk, gridExtra)
