@@ -7,16 +7,16 @@
 
 ## [Libraries]
 ## Please install the INLA package in your machine (https://www.r-inla.org/download-install)
-install.packages("pacman")
-install.packages("cmprsk")
+# install.packages("pacman")
+# install.packages("cmprsk")
+# #
+# install.packages("BiocManager")
+# if (!requireNamespace("BiocManager", quietly = TRUE))
+#    install.packages("BiocManager")
+# BiocManager::install(c("graph", "Rgraphviz"), dep=TRUE)
 #
-install.packages("BiocManager")
-if (!requireNamespace("BiocManager", quietly = TRUE))
-   install.packages("BiocManager")
-BiocManager::install(c("graph", "Rgraphviz"), dep=TRUE)
-#
-install.packages("INLAjoint")
-install.packages("INLA", repos=c(getOption("repos"), INLA="https://inla.r-inla-download.org/R/stable"), dep=TRUE)
+# install.packages("INLAjoint")
+# install.packages("INLA", repos=c(getOption("repos"), INLA="https://inla.r-inla-download.org/R/stable"), dep=TRUE)
 
 pacman::p_load(survival, joineRML, INLA, INLAjoint, 
                tidyverse, survminer, cmprsk, gridExtra)
@@ -135,7 +135,9 @@ betas.fixed0 = rbind(
 )
 ## Columns: intercept, time, treatment
 
-sd.random0 = c(0.290, 0.113, 0.262, 0.115)
+sd.random0 = c(0.5,0.5,0.5,0.5)
+#sd.random0 = c(0.290, 0.113, 0.262, 0.115)
+#rho0 = c(0,0,0,0,0,0)
 rho0 = c(-0.082, 0.801, 0.031, 0.013, 0.183, -0.076)
 ## Correlations: (b01,b11), (b01,b02), (b01,b12),
 ##               (b11,b02), (b11,b12), (b02,b12)
@@ -152,8 +154,8 @@ names(parameters) = c("alpha1", "gamma0_1", "gamma01_1", "gamma11_1",
                       "rho_b01_b11", "rho_b01_b02", "rho_b01_b12",
                       "rho_b11_b02", "rho_b11_b12", "rho_b02_b12")
 
-nsamples = c(100, 500, 1000)
-niter = 1000
+nsamples = c(1000)#, 500, 1000)
+niter = 100
 npar = length(parameters)
 
 res.matrix = array(data = NA, dim = c(niter, npar*4, length(nsamples)),
