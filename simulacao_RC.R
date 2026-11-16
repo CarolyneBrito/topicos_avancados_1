@@ -105,7 +105,7 @@ gen.joint.cure.dgompertz = function(n, alpha, gammas, betas.fixed,
   T = pmin(T1, T2)
   cause = ifelse(T1 <= T2, 1, 2)
   
-  ## One censoring time for both competing risks, as in Dionisio's code
+  ## One censoring time for both competing risks
   t_finite = ifelse(is.finite(T), T, 0)
   u2 = runif(n = n, min = 0, max = max(t_finite))
   t2 = pmin(T, u2)

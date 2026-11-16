@@ -28,8 +28,7 @@ gen.cure.gompertz = function(n, a, b, p) {
 gen.joint.cure.dgompertz = function(n, alpha, gammas, betas.fixed,
                                     sd.random, rho, visit.times, censor.max) {
   
-  ## ALTERACAO 1: calendario de visitas da aplicacao epileptic.qol:
-  ## linha de base, 3 meses, 1 ano e 2 anos (em anos).
+  ## 1: linha de base, 3 meses, 1 ano e 2 anos (em anos).
   mestime = visit.times
   nmesindiv = length(mestime)
   
@@ -48,7 +47,7 @@ gen.joint.cure.dgompertz = function(n, alpha, gammas, betas.fixed,
   binXs = rbinom(n, 1, 0.5) # CBZ = 0; LTG = 1
   trt = factor(ifelse(binXs == 1, "LTG", "CBZ"), levels = c("CBZ", "LTG"))
   bin = rep(binXs, each = nmesindiv)
-  time = rep(mestime, n)    # ALTERACAO 2: nome 'time' como em application_RC
+  time = rep(mestime, n) 
   nmesy = nmesindiv*n
   
   ## Biomarcador 1: ansiedade.
@@ -83,7 +82,7 @@ gen.joint.cure.dgompertz = function(n, alpha, gammas, betas.fixed,
   T = pmin(T1, T2)
   cause = ifelse(T1 <= T2, 1, 2)
   
-  ## ALTERACAO 3: censura independente, com limite fixado ANTES da geracao.
+  ##3: censura independente, com limite fixado ANTES da geracao.
   ## O limite e o maximo acompanhamento observado na aplicacao (em anos).
   u2 = runif(n = n, min = 0, max = censor.max)
   t2 = pmin(T, u2)
@@ -131,13 +130,10 @@ names(parameters) = c("alpha1", "gamma0_1", "gamma01_1", "gamma11_1",
                       "rho_b01_b11", "rho_b01_b02", "rho_b01_b12",
                       "rho_b11_b02", "rho_b11_b12", "rho_b02_b12")
 
-## ALTERACAO 1: quatro tempos proximos dos previstos na aplicacao.
-## Os tempos reais da aplicacao sao irregulares, estes sao os programados.
+##1: quatro tempos proximos dos previstos na aplicacao.
 visit.times = c(0, 0.25, 1, 2)
 
-## ALTERACAO 3: limite de censura obtido da propria epileptic.qol.
-## Esta e uma escolha de C~Uniforme(0,limite) para a simulacao;
-## NAO e uma estimativa da distribuicao de censura observada no estudo.
+##3:
 censor.max = max(joineRML::epileptic.qol$with.time, na.rm = TRUE) / 365.25
 stopifnot(is.finite(censor.max), censor.max > max(visit.times))
 
@@ -170,11 +166,8 @@ for (j in seq_along(nsamples)) {
     longdata = data$longdata
     censoring_values[i, , j] = mean(survdata$status == 0)
     
-    ## ALTERACAO 4: ajuste DIRETO com dgompertzsurv, exatamente como
-    ## na aplicacao. Evita os dois ajustes preliminares modS1 e modS2.
-    ## ALTERACAO 5: priori fixa com precisao 0.01, igual a aplicacao.
-    ## priorRandom fica no PADRAO do INLAjoint, como na aplicacao.
-    ## cfg=TRUE nao e necessario para este resumo marginal (sem CCD).
+    
+    ##5: priori fixa com precisao 0.01, igual a aplicacao.
     resultado = tryCatch({
       modLS_0 = joint(formSurv = list(inla.surv(time, event1) ~ trt,
                                       inla.surv(time, event2) ~ trt),
@@ -196,9 +189,7 @@ for (j in seq_along(nsamples)) {
       ## Mantem a classe INLAjoint para summary(..., sdcor=TRUE).
       modLS = joint.run(modLS_0)
       
-      ## ALTERACAO 6: resumo de desvios-padrao/correlacoes IDENTICO
-      ## ao utilizado na application_RC(4).R.
-      ## O INLAjoint faz a amostragem iidkd internamente.
+      ## ALTERACAO 6: resumo de desvios-padrao/correlacoes 
       cols = c("mean", "sd", "0.025quant", "0.975quant")
       SDC = as.matrix(summary(modLS, sdcor = TRUE, NsampRE = 2000)$ReffList[[1]])
       if (nrow(SDC) != 10 || !all(cols %in% colnames(SDC)))
@@ -253,7 +244,6 @@ for (j in seq_along(nsamples)) {
     }
     
     ## Salvamento parcial: evita perder as replicacoes concluídas.
-    ## NAs sao preservados e falhas nao contam artificialmente como CP=0.
     if (i %% 25 == 0 || i == niter) {
       write.csv2(res.matrix[, , j],
                  file = paste0("joint_model_CR_rep_", niter,
