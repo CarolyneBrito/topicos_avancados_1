@@ -121,24 +121,22 @@ gen.joint.cure.dgompertz = function(n, alpha, gammas, betas.fixed,
 
 
 ## 3. [True parameter values: Table 1 of the competing-risks application]
-alpha0 = c(-1.263, -0.168)
+alpha0 = c(-1.26, -0.17)
 
-gammas0 = rbind(
-  c(-0.658, 0.686, 0.075, 0.656, -0.425, -0.656),
-  c(-2.317, 1.020, 0.928, 0.789,  0.722, -0.005)
-)
+gammas0 = rbind(c(-0.66, 0.69, 0.07, 0.67, -0.42, -0.67),
+                c(-2.32, 1.02, 0.93, 0.79,  0.72, -0.01))
 ## Columns: gamma0, gamma01, gamma11, gamma02, gamma12, psi
 
-betas.fixed0 = rbind(
-  c(2.680, -0.022,  0.034),
-  c(2.560, -0.027, -0.011)
+betas.fixed0 = rbind(c(2.68, -0.02,  0.03),
+                     c(2.56, -0.03, -0.01)
 )
 ## Columns: intercept, time, treatment
 
-sd.random0 = c(0.5,0.5,0.5,0.5)
+sd.random0 = c(0.6,0.5,0.6,0.5)
+#sd.random0 = c(0.5,0.5,0.4,0.4)
 #sd.random0 = c(0.290, 0.113, 0.262, 0.115)
 #rho0 = c(0,0,0,0,0,0)
-rho0 = c(-0.082, 0.801, 0.031, 0.013, 0.183, -0.076)
+rho0 = c(-0.08, 0.80, 0.03, 0.02, 0.18, -0.08)
 ## Correlations: (b01,b11), (b01,b02), (b01,b12),
 ##               (b11,b02), (b11,b12), (b02,b12)
 
@@ -155,7 +153,7 @@ names(parameters) = c("alpha1", "gamma0_1", "gamma01_1", "gamma11_1",
                       "rho_b11_b02", "rho_b11_b12", "rho_b02_b12")
 
 nsamples = c(1000)#, 500, 1000)
-niter = 100
+niter = 10
 npar = length(parameters)
 
 res.matrix = array(data = NA, dim = c(niter, npar*4, length(nsamples)),
@@ -289,3 +287,4 @@ for (j in 1:length(nsamples)) {
 }
 
 parameters
+
