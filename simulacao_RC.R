@@ -64,7 +64,7 @@ gen.joint.cure.dgompertz = function(n, alpha, gammas, betas.fixed,
   b02 = MVnorm[, 3]
   b12 = MVnorm[, 4]
   
-  binXs = rbinom(n, 1, 0.5) # CBZ = 0; LTG = 1
+  binXs = rbinom(n, 1, 0.8) # CBZ = 0; LTG = 1
   trt = factor(ifelse(binXs == 1, "LTG", "CBZ"), levels = c("CBZ", "LTG"))
   bin = rep(binXs, each = nmesindiv)
   mestime = seq(0, followup, gap)
