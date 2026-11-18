@@ -128,7 +128,7 @@ gammas0 = rbind(c(-0.66, 0.69, 0.07, 0.67, -0.42, -0.67),
 ## Columns: gamma0, gamma01, gamma11, gamma02, gamma12, psi
 
 betas.fixed0 = rbind(c(2.68, -0.02,  0.03),
-                     c(2.56, -0.03, -0.01)
+                     c(2.56, -0.03, -0.03)
 )
 ## Columns: intercept, time, treatment
 
