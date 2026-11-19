@@ -120,16 +120,16 @@ gen.joint.cure.dgompertz = function(n, alpha, gammas, betas.fixed,
 alpha0 = c(-1.26, -0.17)
 
 gammas0 = rbind(c(-0.66, 0.66, -0.43, -0.66),
-                c(-2.32, 0.79,  0.72, -0.03))
+                c(-2.32, 0.79,  0.72, -0.01))
 ## Columns: gamma0, gamma1 (b_int), gamma2 (b_slo), psi (treatment)
 ## gamma1/gamma2 use the depression associations gamma02/gamma12 from the application.
 
-betas.fixed0 = c(2.56, -0.03, -0.03, -0.02)
+betas.fixed0 = c(2.56, -0.03, -0.01, -0.01)
 ## Order: beta0 (intercept), beta1 (time), beta2 (binary), beta3 (uniform)
 ## Uniform effect (-0.01): scenario 1 in Dionisio's code, not an application estimate.
 
-sd.random0 = c(0.6, 0.5) # random intercept and slope (depression)
-rho0 = -0.1              # correlation between b_int and b_slo
+sd.random0 = c(0.26, 0.25) # random intercept and slope (depression)
+rho0 = -0.08              # correlation between b_int and b_slo
 
 parameters = c(alpha0[1], gammas0[1, ], alpha0[2], gammas0[2, ],
                betas.fixed0, sd.random0, rho0)
