@@ -128,7 +128,7 @@ betas.fixed0 = c(2.56, -0.03, -0.01, -0.01)
 ## Order: beta0 (intercept), beta1 (time), beta2 (binary), beta3 (uniform)
 ## Uniform effect (-0.01): scenario 1 in Dionisio's code, not an application estimate.
 
-sd.random0 = c(0.26, 0.25) # random intercept and slope (depression)
+sd.random0 = c(0.40, 0.40) # random intercept and slope (depression)
 rho0 = -0.08              # correlation between b_int and b_slo
 
 parameters = c(alpha0[1], gammas0[1, ], alpha0[2], gammas0[2, ],
