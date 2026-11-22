@@ -138,7 +138,7 @@ names(parameters) = c("alpha1", "gamma0_1", "gamma1_1", "gamma2_1", "psi1",
                       "beta0", "beta1", "beta2", "beta3",
                       "sd.int", "sd.slo", "rho")
 
-nsamples = c(100)#, 500, 1000)
+nsamples = c(100, 500, 1000)
 niter = 1000
 npar = length(parameters)
 
