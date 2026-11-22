@@ -117,7 +117,7 @@ gen.joint.cure.dgompertz = function(n, alpha, gammas, betas.fixed,
 ## 3. [True values: a scenario inspired by depression in the application]
 ## Values below approximate Table 1 of Trabalho_Topicos_Avancados (8).
 ## They define the simulation; they are not a refit with only one biomarker.
-alpha0 = c(-1.26, -0.17)
+alpha0 = c(-0.5, -0.17)
 
 gammas0 = rbind(c(-0.66, 0.66, -0.43, -0.66),
                 c(-2.32, 0.79,  0.72, -0.01))
@@ -138,8 +138,8 @@ names(parameters) = c("alpha1", "gamma0_1", "gamma1_1", "gamma2_1", "psi1",
                       "beta0", "beta1", "beta2", "beta3",
                       "sd.int", "sd.slo", "rho")
 
-nsamples = c(100, 500, 1000)
-niter = 1000
+nsamples = 1000#c(100, 500, 1000)
+niter = 10
 npar = length(parameters)
 
 res.matrix = array(data = NA, dim = c(niter, npar*4, length(nsamples)),

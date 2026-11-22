@@ -1,4 +1,3 @@
-
 calibra_gompertz_defectivo <- function(p0, T_max, q = 0.90) {
   alpha  <- (1 / T_max) * log(1 - log(1 - q * (1 - p0)) / log(p0))
   gamma0 <- log(alpha * log(p0))
@@ -23,7 +22,7 @@ calibra_gompertz_defectivo(p0 = 0.40, T_max = 5, q = 0.90)
 
 # Exemplos
 calibra_gompertz_defectivo(p0 = 0.664, T_max = 1.68, q = 0.90) ## cenario anterior
-calibra_gompertz_defectivo(p0 = 0.664, T_max = 5, q = 0.90)
+calibra_gompertz_defectivo(p0 = 0.36, T_max = 3.7, q = 0.90)
 
 
 estudar_gompertz_defectivo <- function(alpha, gamma0, tempos = c(0, 1, 2, 3, 5)) {
@@ -82,6 +81,6 @@ estudar_gompertz_defectivo <- function(alpha, gamma0, tempos = c(0, 1, 2, 3, 5))
 }
 
 # (alpha = -1.26, gamma0 = -0.66):
-diag_atual <- estudar_gompertz_defectivo(alpha = -1.26, gamma0 = -0.66, tempos = c(0, 0.5, 1, 2, 3, 5))
+diag_atual <- estudar_gompertz_defectivo(alpha = -0.5, gamma0 = -0.66, tempos = c(0, 0.5, 1, 2, 3, 5))
 print(diag_atual$resumo, row.names = FALSE)
 print(diag_atual$trajetoria, row.names = FALSE)
