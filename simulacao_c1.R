@@ -51,7 +51,9 @@ gen.cure.gompertz = function(n, a, b, p) {
 gen.joint.cure.dgompertz = function(n, alpha, gammas, betas.fixed,
                                     sd.random, rho, gap, followup) {
   
-  nmesindiv = followup/gap + 1
+  #nmesindiv = followup/gap + 1
+  mestime = seq(0, followup, by = gap)
+  nmesindiv = length(mestime)
   
   R = matrix(c(1, rho,
                rho, 1), nrow = 2, byrow = TRUE)
@@ -61,12 +63,12 @@ gen.joint.cure.dgompertz = function(n, alpha, gammas, betas.fixed,
   b_int = MVnorm[, 1]
   b_slo = MVnorm[, 2]
   
-  binXs = rbinom(n, 1, 0.8) # CBZ = 0; LTG = 1
+  binXs = rbinom(n, 1, 0.6) # CBZ = 0; LTG = 1
   trt = factor(ifelse(binXs == 1, "LTG", "CBZ"), levels = c("CBZ", "LTG"))
   bin = rep(binXs, each = nmesindiv)
   ctsX = round(runif(n, 0, 1), 5) # x2: continuous covariate
   cts = rep(ctsX, each = nmesindiv)
-  mestime = seq(0, followup, gap)
+  #mestime = seq(0, followup, gap)
   timej = rep(mestime, n)
   nmesy = nmesindiv*n
   
@@ -139,7 +141,7 @@ names(parameters) = c("alpha1", "gamma0_1", "gamma1_1", "gamma2_1", "psi1",
                       "sd.int", "sd.slo", "rho")
 
 nsamples = 1000#c(100, 500, 1000)
-niter = 10
+niter = 1000
 npar = length(parameters)
 
 res.matrix = array(data = NA, dim = c(niter, npar*4, length(nsamples)),
@@ -164,7 +166,7 @@ for (j in 1:length(nsamples)) {
     data = gen.joint.cure.dgompertz(n = nsamples[j], alpha = alpha0,
                                     gammas = gammas0, betas.fixed = betas.fixed0,
                                     sd.random = sd.random0, rho = rho0,
-                                    gap = 0.3, followup = 0.9)
+                                    gap = 0.4, followup = 1.2)
     survdata = data$survdata
     longdata = data$longdata
     
