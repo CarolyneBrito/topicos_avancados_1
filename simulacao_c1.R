@@ -63,7 +63,7 @@ gen.joint.cure.dgompertz = function(n, alpha, gammas, betas.fixed,
   b_int = MVnorm[, 1]
   b_slo = MVnorm[, 2]
   
-  binXs = rbinom(n, 1, 0.6) # CBZ = 0; LTG = 1
+  binXs = rbinom(n, 1, 0.8) # CBZ = 0; LTG = 1
   trt = factor(ifelse(binXs == 1, "LTG", "CBZ"), levels = c("CBZ", "LTG"))
   bin = rep(binXs, each = nmesindiv)
   ctsX = round(runif(n, 0, 1), 5) # x2: continuous covariate
@@ -119,10 +119,10 @@ gen.joint.cure.dgompertz = function(n, alpha, gammas, betas.fixed,
 ## 3. [True values: a scenario inspired by depression in the application]
 ## Values below approximate Table 1 of Trabalho_Topicos_Avancados (8).
 ## They define the simulation; they are not a refit with only one biomarker.
-alpha0 = c(-0.5, -0.17)
+alpha0 = c(-1.26, -0.17)
 
 gammas0 = rbind(c(-0.66, 0.66, -0.43, -0.66),
-                c(-2.32, 0.79,  0.72, -0.01))
+                c(-2.32, 0.79,  0.72, -0.02))
 ## Columns: gamma0, gamma1 (b_int), gamma2 (b_slo), psi (treatment)
 ## gamma1/gamma2 use the depression associations gamma02/gamma12 from the application.
 
@@ -140,7 +140,7 @@ names(parameters) = c("alpha1", "gamma0_1", "gamma1_1", "gamma2_1", "psi1",
                       "beta0", "beta1", "beta2", "beta3",
                       "sd.int", "sd.slo", "rho")
 
-nsamples = 1000#c(100, 500, 1000)
+nsamples = c(100, 500, 1000)
 niter = 1000
 npar = length(parameters)
 
@@ -271,3 +271,4 @@ for (j in 1:length(nsamples)) {
 
 parameters
 
+resumo
