@@ -49,7 +49,7 @@ gen.cure.gompertz = function(n, a, b, p) {
 
 ## 2. [Generate longitudinal and competing-risks survival data]
 gen.joint.cure.dgompertz = function(n, alpha, gammas, betas.fixed,
-                                    sd.random, rho, gap, followup, prob.trt = 0.8) {
+                                    sd.random, rho, gap, followup) {
   
   #nmesindiv = followup/gap + 1
   mestime = seq(0, followup, by = gap)
@@ -63,7 +63,7 @@ gen.joint.cure.dgompertz = function(n, alpha, gammas, betas.fixed,
   b_int = MVnorm[, 1]
   b_slo = MVnorm[, 2]
   
-  binXs = rbinom(n, 1, prob.trt) # CBZ = 0; LTG = 1
+  binXs = rbinom(n, 1, 0.8) # CBZ = 0; LTG = 1
   trt = factor(ifelse(binXs == 1, "LTG", "CBZ"), levels = c("CBZ", "LTG"))
   bin = rep(binXs, each = nmesindiv)
   ctsX = round(runif(n, 0, 1), 5) # x2: continuous covariate
@@ -116,248 +116,155 @@ gen.joint.cure.dgompertz = function(n, alpha, gammas, betas.fixed,
 }
 
 
-## 3. [True values: five scenarios]
-## Altere os valores em cada um dos cinco blocos abaixo.
-## Todos os blocos começam com os valores originais, apenas como referência.
-## gammas0: colunas = gamma0, gamma1 (b_int), gamma2 (b_slo), psi (tratamento)
-## betas.fixed0: beta0, beta1, beta2, beta3
-## sd.random0: DP do intercepto e da inclinação aleatórios
+## 3. [True values: a scenario inspired by depression in the application]
+## Values below approximate Table 1 of Trabalho_Topicos_Avancados (8).
+## They define the simulation; they are not a refit with only one biomarker.
+alpha0 = c(-1.30, -0.65)
 
-nsamples = c(1000) # c(100, 500, 1000)
+gammas0 = rbind(c( 0.65,  1.20, 0.80, -0.50),
+                c(-0.20, -0.60, 0.80,  0.60))
+
+betas.fixed0 = c(2.20, -0.75, 0.30, 0.50)
+
+sd.random0 = c(0.60, 0.80)
+rho0 = 0.20
+
+parameters = c(alpha0[1], gammas0[1, ], alpha0[2], gammas0[2, ],
+               betas.fixed0, sd.random0, rho0)
+names(parameters) = c("alpha1", "gamma0_1", "gamma1_1", "gamma2_1", "psi1",
+                      "alpha2", "gamma0_2", "gamma1_2", "gamma2_2", "psi2",
+                      "beta0", "beta1", "beta2", "beta3",
+                      "sd.int", "sd.slo", "rho")
+
+nsamples = c(100, 500, 1000)
 niter = 1000
-resultados = list()
+npar = length(parameters)
 
-for (k in 1:2) {
-  
-  # ## ==================== CENARIO 1 ====================
-  # if (k == 1) {
-  #   alpha0 = c(-1.30, -0.65)
-  #   
-  #   gammas0 = rbind(c( 0.65,  1.20, 0.80, -0.50),
-  #                   c(-0.20, -0.80, 1.20,  0.60))
-  #   
-  #   betas.fixed0 = c(1.50, -0.75, 0.30, 0.50)
-  #   
-  #   sd.random0 = c(0.60, 0.80)
-  #   rho0 = 0.50
-  #   prob.trt0 = 0.8
-  #   gap0 = 0.3
-  #   followup0 = 0.9
-  # }
-  # 
-  # ## ==================== CENARIO 2 ====================
-  # if (k == 2) {
-  #   alpha0 = c(-1.30, -0.65)
-  #   
-  #   gammas0 = rbind(c( 0.65,  1.20, 0.80, -0.50),
-  #                   c(-0.20, -0.80, 1.20,  0.60))
-  #   
-  #   betas.fixed0 = c(2.20, -0.75, 0.30, 0.50)
-  #   
-  #   sd.random0 = c(0.60, 0.80)
-  #   rho0 = 0.50
-  #   prob.trt0 = 0.8
-  #   gap0 = 0.3
-  #   followup0 = 0.9
-  # }
-  # 
-  # ## ==================== CENARIO 3 ====================
-  # if (k == 3) {
-  #   alpha0 = c(-1.30, -0.65)
-  #   
-  #   gammas0 = rbind(c( 0.65,  1.20, 0.80, -0.50),
-  #                   c(-0.20, -0.60, 0.80,  0.60))
-  #   
-  #   betas.fixed0 = c(1.50, -0.75, 0.30, 0.50)
-  #   
-  #   sd.random0 = c(0.60, 0.80)
-  #   rho0 = 0.50
-  #   prob.trt0 = 0.8
-  #   gap0 = 0.3
-  #   followup0 = 0.9
-  # }
-  
-  ## ==================== CENARIO 4 ====================
-  if (k == 1) {
-    alpha0 = c(-1.30, -0.65)
+res.matrix = array(data = NA, dim = c(niter, npar*4, length(nsamples)),
+                   dimnames = list(1:niter,
+                                   c(paste0("mean_", names(parameters)),
+                                     paste0("sd_", names(parameters)),
+                                     paste0("bias_", names(parameters)),
+                                     paste0("cp_", names(parameters))),
+                                   nsamples))
+
+censoring_values = array(data = NA, dim = c(niter, 1, length(nsamples)),
+                         dimnames = list(1:niter, "censoring", nsamples))
+
+
+## 4. [Monte Carlo replications]
+for (j in 1:length(nsamples)) {
+  for (i in 1:niter) {
+    set.seed(546+i)
+    print(paste("Monte Carlo realization:", i, ", sample size:", nsamples[j]))
     
-    gammas0 = rbind(c( 0.65,  1.20, 0.80, -0.50),
-                    c(-0.20, -0.80, 1.20,  0.60))
+    ## Generate data
+    data = gen.joint.cure.dgompertz(n = nsamples[j], alpha = alpha0,
+                                    gammas = gammas0, betas.fixed = betas.fixed0,
+                                    sd.random = sd.random0, rho = rho0,
+                                    gap = 0.3, followup = 0.9)
+    survdata = data$survdata
+    longdata = data$longdata
     
-    betas.fixed0 = c(1.50, -0.75, 0.30, 0.50)
+    ## Fit cause-specific survival models (same preliminary step as Dionisio)
+    modS1 = inla(inla.surv(time, event1) ~ trt + b_int + b_slo,
+                 data = survdata, family = "dgompertzsurv",
+                 control.inla = list(cmin = 0),
+                 control.fixed = list(prec.intercept = 1),
+                 control.family = list(hyper = list(alpha = list(param = c(0, 0.001)))))
     
-    sd.random0 = c(0.60, 0.80)
-    rho0 = 0.20
-    prob.trt0 = 0.8
-    gap0 = 0.3
-    followup0 = 0.9
-  }
-  
-  ## ==================== CENARIO 5 ====================
-  if (k == 2) {
-    alpha0 = c(-1.30, -0.65)
+    modS2 = inla(inla.surv(time, event2) ~ trt + b_int + b_slo,
+                 data = survdata, family = "dgompertzsurv",
+                 control.inla = list(cmin = 0),
+                 control.fixed = list(prec.intercept = 1),
+                 control.family = list(hyper = list(alpha = list(param = c(0, 0.001)))))
     
-    gammas0 = rbind(c( 0.65,  1.20, 0.80, -0.50),
-                    c(-0.20, -0.60, 0.80,  0.60))
+    ## Fit the joint model with one biomarker and two competing causes
+    modLS_0 = joint(formSurv = list(inla.surv(time, event1) ~ trt,
+                                    inla.surv(time, event2) ~ trt),
+                    dataSurv = survdata,
+                    basRisk = c("dgompertzsurv", "dgompertzsurv"), NbasRisk = 50,
+                    formLong = biomarker ~ timej + trt + cts + (1 + timej | id),
+                    family = "poisson",
+                    dataLong = longdata, id = "id", timeVar = "timej",
+                    assoc = c("SRE_ind", "SRE_ind"),
+                    corLong = FALSE, run = FALSE,
+                    control = list(int.strategy = "eb",
+                                   priorSRE_ind = list(mean = 0, prec = 1),
+                                   priorFixed = list(mean.intercept = 0,
+                                                     prec.intercept = 0.1,
+                                                     mean = 0, prec = 0.1)))
+    modLS_0$.args$control.family[[2]] = modS1$.args$control.family
+    modLS_0$.args$control.family[[3]] = modS2$.args$control.family
+    modLS_0$.args$control.inla$cmin = 0
+    modLS = joint.run(modLS_0, class = "inla")
     
-    betas.fixed0 = c(2.20, -0.75, 0.30, 0.50)
+    ## Sample the two SDs and the correlation of the shared random effects
+    MC_samples = inla.iidkd.sample(10^4, modLS, "IDIntercept_L1", return.cov = TRUE)
+    ref_vals = t(sapply(MC_samples, function(Sigma) {
+      sds = sqrt(diag(Sigma))
+      cors = cov2cor(Sigma)
+      c(sds, cors[lower.tri(cors)])
+    }))
+    resRE = t(apply(ref_vals, 2, function(x) {
+      c(mean(x), sd(x), quantile(x, probs = c(0.025, 0.975)))
+    }))
     
-    sd.random0 = c(0.60, 0.80)
-    rho0 = 0.20
-    prob.trt0 = 0.8
-    gap0 = 0.3
-    followup0 = 0.9
-  }
-  
-  parameters = c(alpha0[1], gammas0[1, ], alpha0[2], gammas0[2, ],
-                 betas.fixed0, sd.random0, rho0)
-  names(parameters) = c("alpha1", "gamma0_1", "gamma1_1", "gamma2_1", "psi1",
-                        "alpha2", "gamma0_2", "gamma1_2", "gamma2_2", "psi2",
-                        "beta0", "beta1", "beta2", "beta3",
-                        "sd.int", "sd.slo", "rho")
-  
-  npar = length(parameters)
-  
-  res.matrix = array(data = NA, dim = c(niter, npar*4, length(nsamples)),
-                     dimnames = list(1:niter,
-                                     c(paste0("mean_", names(parameters)),
-                                       paste0("sd_", names(parameters)),
-                                       paste0("bias_", names(parameters)),
-                                       paste0("cp_", names(parameters))),
-                                     nsamples))
-  
-  censoring_values = array(data = NA, dim = c(niter, 1, length(nsamples)),
-                           dimnames = list(1:niter, "censoring", nsamples))
-  
-  
-  ## 4. [Monte Carlo replications]
-  for (j in 1:length(nsamples)) {
-    for (i in 1:niter) {
-      set.seed(546+i)
-      print(paste("Cenario:", k, ", Monte Carlo realization:", i,
-                  ", sample size:", nsamples[j]))
-      
-      ## Generate data
-      data = gen.joint.cure.dgompertz(n = nsamples[j], alpha = alpha0,
-                                      gammas = gammas0, betas.fixed = betas.fixed0,
-                                      sd.random = sd.random0, rho = rho0,
-                                      gap = gap0, followup = followup0,
-                                      prob.trt = prob.trt0)
-      survdata = data$survdata
-      longdata = data$longdata
-      
-      ## Fit cause-specific survival models (same preliminary step as Dionisio)
-      modS1 = inla(inla.surv(time, event1) ~ trt + b_int + b_slo,
-                   data = survdata, family = "dgompertzsurv",
-                   control.inla = list(cmin = 0),
-                   control.fixed = list(prec.intercept = 1),
-                   control.family = list(hyper = list(alpha = list(param = c(0, 0.001)))))
-      
-      modS2 = inla(inla.surv(time, event2) ~ trt + b_int + b_slo,
-                   data = survdata, family = "dgompertzsurv",
-                   control.inla = list(cmin = 0),
-                   control.fixed = list(prec.intercept = 1),
-                   control.family = list(hyper = list(alpha = list(param = c(0, 0.001)))))
-      
-      ## Fit the joint model with one biomarker and two competing causes
-      modLS_0 = joint(formSurv = list(inla.surv(time, event1) ~ trt,
-                                      inla.surv(time, event2) ~ trt),
-                      dataSurv = survdata,
-                      basRisk = c("dgompertzsurv", "dgompertzsurv"), NbasRisk = 50,
-                      formLong = biomarker ~ timej + trt + cts + (1 + timej | id),
-                      family = "poisson",
-                      dataLong = longdata, id = "id", timeVar = "timej",
-                      assoc = c("SRE_ind", "SRE_ind"),
-                      corLong = FALSE, run = FALSE,
-                      control = list(int.strategy = "eb",
-                                     priorSRE_ind = list(mean = 0, prec = 1),
-                                     priorFixed = list(mean.intercept = 0,
-                                                       prec.intercept = 0.1,
-                                                       mean = 0, prec = 0.1)))
-      modLS_0$.args$control.family[[2]] = modS1$.args$control.family
-      modLS_0$.args$control.family[[3]] = modS2$.args$control.family
-      modLS_0$.args$control.inla$cmin = 0
-      modLS = joint.run(modLS_0, class = "inla")
-      
-      ## Sample the two SDs and the correlation of the shared random effects
-      MC_samples = inla.iidkd.sample(10^4, modLS, "IDIntercept_L1", return.cov = TRUE)
-      ref_vals = t(sapply(MC_samples, function(Sigma) {
-        sds = sqrt(diag(Sigma))
-        cors = cov2cor(Sigma)
-        c(sds, cors[lower.tri(cors)])
-      }))
-      resRE = t(apply(ref_vals, 2, function(x) {
-        c(mean(x), sd(x), quantile(x, probs = c(0.025, 0.975)))
-      }))
-      
-      ## Extract regression, association and shape parameters by their names
-      names_model = c(
-        "alpha parameter for dGompertz-surv[2]", "Intercept_S1",
-        "Beta for SRE_Intercept_L1_S1", "Beta for SRE_timej_L1_S1",
-        "trtLTG_S1",
-        "alpha parameter for dGompertz-surv[3]", "Intercept_S2",
-        "Beta for SRE_Intercept_L1_S2", "Beta for SRE_timej_L1_S2",
-        "trtLTG_S2",
-        "Intercept_L1", "timej_L1", "trtLTG_L1", "cts_L1")
-      
-      get_line = function(name) {
-        tab = if (name %in% rownames(modLS$summary.fixed))
-          modLS$summary.fixed else modLS$summary.hyperpar
-        if (!name %in% rownames(tab)) stop(paste("Parameter not found:", name))
-        as.numeric(tab[name, c("mean", "sd", "0.025quant", "0.975quant")])
-      }
-      
-      res = rbind(t(sapply(names_model, get_line)), resRE)
-      colnames(res) = c("mean", "sd", "0.025quant", "0.975quant")
-      rownames(res) = names(parameters)
-      res = as.data.frame(res)
-      
-      check_ci = 1 * ((res$`0.025quant` <= parameters) &
-                        (res$`0.975quant` >= parameters))
-      bias = res$mean - parameters
-      
-      ## Saving results
-      res.matrix[i, 1:npar, j] = res$mean
-      res.matrix[i, (npar+1):(2*npar), j] = res$sd
-      res.matrix[i, (2*npar+1):(3*npar), j] = bias
-      res.matrix[i, (3*npar+1):(4*npar), j] = check_ci
-      censoring_values[i, , j] = mean(survdata$status == 0)
-      
-      if (i == niter) {
-        write.csv2(res.matrix[, , j], file = paste0("joint_model_CR_cenario_", k, "_rep_", niter,
-                                                    "_n_", nsamples[j], ".csv"))
-        write.csv2(censoring_values[, , j], file = paste0("joint_model_CR_cenario_", k, "_cens_rep_", niter,
-                                                          "_n_", nsamples[j], ".csv"))
-      }
+    ## Extract regression, association and shape parameters by their names
+    names_model = c(
+      "alpha parameter for dGompertz-surv[2]", "Intercept_S1",
+      "Beta for SRE_Intercept_L1_S1", "Beta for SRE_timej_L1_S1",
+      "trtLTG_S1",
+      "alpha parameter for dGompertz-surv[3]", "Intercept_S2",
+      "Beta for SRE_Intercept_L1_S2", "Beta for SRE_timej_L1_S2",
+      "trtLTG_S2",
+      "Intercept_L1", "timej_L1", "trtLTG_L1", "cts_L1")
+    
+    get_line = function(name) {
+      tab = if (name %in% rownames(modLS$summary.fixed))
+        modLS$summary.fixed else modLS$summary.hyperpar
+      if (!name %in% rownames(tab)) stop(paste("Parameter not found:", name))
+      as.numeric(tab[name, c("mean", "sd", "0.025quant", "0.975quant")])
+    }
+    
+    res = rbind(t(sapply(names_model, get_line)), resRE)
+    colnames(res) = c("mean", "sd", "0.025quant", "0.975quant")
+    rownames(res) = names(parameters)
+    res = as.data.frame(res)
+    
+    check_ci = 1 * ((res$`0.025quant` <= parameters) &
+                      (res$`0.975quant` >= parameters))
+    bias = res$mean - parameters
+    
+    ## Saving results
+    res.matrix[i, 1:npar, j] = res$mean
+    res.matrix[i, (npar+1):(2*npar), j] = res$sd
+    res.matrix[i, (2*npar+1):(3*npar), j] = bias
+    res.matrix[i, (3*npar+1):(4*npar), j] = check_ci
+    censoring_values[i, , j] = mean(survdata$status == 0)
+    
+    if (i == niter) {
+      write.csv2(res.matrix[, , j], file = paste0("joint_model_CR_rep_", niter,
+                                                  "_n_", nsamples[j], ".csv"))
+      write.csv2(censoring_values[, , j], file = paste0("joint_model_CR_cens_rep_", niter,
+                                                        "_n_", nsamples[j], ".csv"))
     }
   }
-  
-  
-  ## 5. [Monte Carlo results]
-  for (j in 1:length(nsamples)) {
-    resumo = data.frame(True = parameters,
-                        Mean = colMeans(res.matrix[, 1:npar, j]),
-                        SD = colMeans(res.matrix[, (npar+1):(2*npar), j]),
-                        Bias = colMeans(res.matrix[, (2*npar+1):(3*npar), j]),
-                        CP = colMeans(res.matrix[, (3*npar+1):(4*npar), j]))
-    nome = paste0("Cenario_", k, "_n_", nsamples[j])
-    resultados[[nome]] = resumo
-    write.csv2(resumo, file = paste0("joint_model_CR_summary_", nome, ".csv"))
-  }
-  
-} # Fim do loop dos cinco cenários
-
-
-## 6. [Results of all scenarios]
-for (nome in names(resultados)) {
-  cat("\n", nome, "\n")
-  print(round(resultados[[nome]], 4))
 }
 
-# Uma tabela única com os resultados de todos os cenários
-resultados_finais = dplyr::bind_rows(
-  lapply(resultados, function(x) tibble::rownames_to_column(x, "Parametro")),
-  .id = "Cenario_n"
-)
 
-write.csv2(resultados_finais, "joint_model_CR_todos_cenarios.csv", row.names = FALSE)
+## 5. [Monte Carlo results]
+for (j in 1:length(nsamples)) {
+  resumo = data.frame(True = parameters,
+                      Mean = colMeans(res.matrix[, 1:npar, j]),
+                      SD = colMeans(res.matrix[, (npar+1):(2*npar), j]),
+                      Bias = colMeans(res.matrix[, (2*npar+1):(3*npar), j]),
+                      CP = colMeans(res.matrix[, (3*npar+1):(4*npar), j]))
+  print(paste("Sample size:", nsamples[j]))
+  print(round(resumo, 4))
+  write.csv2(resumo, file = paste0("joint_model_CR_summary_n_", nsamples[j], ".csv"))
+}
+
+parameters
+
+resumo
