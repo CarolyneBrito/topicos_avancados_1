@@ -122,7 +122,7 @@ gen.joint.cure.dgompertz = function(n, alpha, gammas, betas.fixed,
 alpha0 = c(-0.5, -0.17)
 
 gammas0 = rbind(c(-0.66, 0.66, -0.43, -0.66),
-                c(-2.32, 0.79,  0.72, -0.05))
+                c(-2.32, 0.79,  0.72, -0.02))
 ## Columns: gamma0, gamma1 (b_int), gamma2 (b_slo), psi (treatment)
 ## gamma1/gamma2 use the depression associations gamma02/gamma12 from the application.
 
@@ -140,7 +140,7 @@ names(parameters) = c("alpha1", "gamma0_1", "gamma1_1", "gamma2_1", "psi1",
                       "beta0", "beta1", "beta2", "beta3",
                       "sd.int", "sd.slo", "rho")
 
-nsamples = c(1000)#, 1000) #500
+nsamples = c(100, 500, 1000)
 niter = 1000
 npar = length(parameters)
 
