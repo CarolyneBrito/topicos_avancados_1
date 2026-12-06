@@ -123,11 +123,11 @@ gen.joint.cure.dgompertz = function(n, alpha, gammas, betas.fixed,
 ## betas.fixed0: beta0, beta1, beta2, beta3
 ## sd.random0: DP do intercepto e da inclinação aleatórios
 
-nsamples = c(100, 1000) # c(100, 500, 1000)
+nsamples = c(100) # c(100, 500, 1000)
 niter = 1000
 resultados = list()
 
-for (k in 1:3) {
+for (k in 1:8) {
   
   ## ==================== CENARIO 1 ====================
   if (k == 1) {
@@ -142,58 +142,97 @@ for (k in 1:3) {
     followup0 = 0.9
   }
   
-  ## ==================== CENARIO 2 ====================
-  if (k == 2) {
-    alpha0 = c(-2.00, -1.10)
-    gammas0 = rbind(c(-0.60,  0.50, 0.70, -0.50),
-                    c(-1.20, -0.70, 0.50,  0.30))
-    betas.fixed0 = c(2.00, -0.40, 0.20, 0.30)
-    sd.random0 = c(0.50, 0.60)
-    rho0 = 0.50
+  #==================== CENARIO 2 ====================
+  alpha0 = c(-2.00, -1.10)
+  gammas0 = rbind(c(0.20,  0.50, 0.70, -0.50),
+                  c(-1.20, -0.70, 0.50,  0.30))
+  betas.fixed0 = c(2.00, -0.40, 0.20, 0.30)
+  sd.random0 = c(0.50, 0.60)
+  rho0 = -0.5
     prob.trt0 = 0.8
     gap0 = 0.3
     followup0 = 0.9
   }
   
-  ## ==================== CENARIO 3 ====================
+  # ## ==================== CENARIO 3 ====================
   if (k == 3) {
     alpha0 = c(-2.00, -1.10)
-    gammas0 = rbind(c(-0.60,  0.50, 0.70, -0.50),
+    gammas0 = rbind(c(0.20,  0.50, 0.70, -0.70),
                     c(-1.20, -0.70, 0.50,  0.30))
     betas.fixed0 = c(2.00, -0.40, 0.20, 0.30)
-    sd.random0 = c(0.50, 0.60)
-    rho0 = 0.8
+    sd.random0 = c(0.70, 0.50)
+    rho0 = 0.5
     prob.trt0 = 0.8
     gap0 = 0.3
     followup0 = 0.9
   }
   
-  # ## ==================== CENARIO 4 ====================
-  # if (k == 4) {
-  #   alpha0 = c(-2.00, -1.10)
-  #   gammas0 = rbind(c(-0.60,  0.50, 0.70, -0.50),
-  #                   c(-1.20, -0.70, 0.50,  0.30))
-  #   betas.fixed0 = c(2.00, -0.40, 0.20, 0.30)
-  #   sd.random0 = c(0.50, 0.60)
-  #   rho0 = 0.50
-  #   prob.trt0 = 0.8
-  #   gap0 = 0.3
-  #   followup0 = 0.9
-  # }
+  ## ==================== CENARIO 4 ====================
+  if (k == 4) {
+    alpha0 = c(-2.00, -1.10)
+    gammas0 = rbind(c(0.20,  0.50, 0.70, -0.70),
+                    c(-1.20, -0.70, 0.50,  0.30))
+    betas.fixed0 = c(2.00, -0.40, 0.20, 0.30)
+    sd.random0 = c(0.60, 0.40)
+    rho0 = -0.5
+    prob.trt0 = 0.8
+    gap0 = 0.3
+    followup0 = 0.9
+  }
+
+## ==================== CENARIO 5 ====================
+if (k == 5) {
+  alpha0 = c(-2.00, -1.10)
+  gammas0 = rbind(c(0.20,  0.50, 0.70, -0.70),
+                  c(-1.20, -0.70, 0.50,  0.30))
+  betas.fixed0 = c(-2.00, -0.40, 0.20, 0.30)
+  sd.random0 = c(0.60, 0.40)
+  rho0 = -0.5
+  prob.trt0 = 0.8
+  gap0 = 0.3
+  followup0 = 0.9
+}
+
+## ==================== CENARIO 6 ====================
+if (k == 6) {
+  alpha0 = c(-2.00, -1.10)
+  gammas0 = rbind(c(0.20,  0.50, 0.70, -0.70),
+                  c(-1.20, -0.70, 0.50,  0.30))
+  betas.fixed0 = c(-1.00, -0.40, 0.20, 0.30)
+  sd.random0 = c(0.60, 0.40)
+  rho0 = -0.5
+  prob.trt0 = 0.8
+  gap0 = 0.3
+  followup0 = 0.9
+}
   
-  # ## ==================== CENARIO 5 ====================
-  # if (k == 5) {
-  #   alpha0 = c(-0.80, -1.20)
-  #   gammas0 = rbind(c(-0.10, -1.00,  1.20,  0.60),
-  #                   c( 0.30,  1.00, -1.00, -0.40))
-  #   
-  #   betas.fixed0 = c(1.80, 0.40, -0.30, 0.60)
-  #   sd.random0 = c(0.70, 0.60)
-  #   rho0 = 0.10
-  #   prob.trt0 = 0.8
-  #   gap0 = 0.3
-  #   followup0 = 0.9
-  # }
+  # ## ==================== CENARIO 7 ====================
+  if (k == 7) {
+    alpha0 = c(-2.00, -1.10)
+    gammas0 = rbind(c(0.20,  0.50, 0.70, -0.70),
+                    c(-1.20, -0.70, 0.50,  0.30))
+    betas.fixed0 = c(1.00, -0.40, 0.20, 0.30)
+    sd.random0 = c(0.60, 0.40)
+    rho0 = -0.5
+    prob.trt0 = 0.8
+    gap0 = 0.3
+    followup0 = 0.9
+  }
+
+  # ## ==================== CENARIO 8 ====================
+  if (k == 8) {
+    alpha0 = c(-2.00, -1.10)
+    gammas0 = rbind(c(0.20,  0.50, 0.70, -0.70),
+                    c(-1.20, -0.70, 0.50,  0.30))
+    betas.fixed0 = c(-1.00, -0.40, 0.20, 0.30)
+    sd.random0 = c(0.60, 0.40)
+    rho0 = -0.5
+    prob.trt0 = 0.8
+    gap0 = 0.3
+    followup0 = 0.9
+  }
+
+
   
   parameters = c(alpha0[1], gammas0[1, ], alpha0[2], gammas0[2, ],
                  betas.fixed0, sd.random0, rho0)
