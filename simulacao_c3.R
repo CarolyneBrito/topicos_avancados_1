@@ -123,7 +123,7 @@ gen.joint.cure.dgompertz = function(n, alpha, gammas, betas.fixed,
 ## betas.fixed0: beta0, beta1, beta2, beta3
 ## sd.random0: DP do intercepto e da inclinação aleatórios
 
-nsamples = c(100) # c(100, 500, 1000)
+nsamples = c(1000) # c(100, 500, 1000)
 niter = 1000
 resultados = list()
 
