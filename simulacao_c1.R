@@ -29,8 +29,6 @@ library(MASS)
 
 
 ## 1. [Generate latent times from the defective Gompertz distribution]
-## The two latent times are generated separately; censoring is applied only
-## after the first competing event has been determined.
 gen.cure.gompertz = function(n, a, b, p) {
   if (length(b) == 1) b = rep(b, n)
   if (length(p) == 1) p = rep(p, n)
@@ -72,8 +70,7 @@ gen.joint.cure.dgompertz = function(n, alpha, gammas, betas.fixed,
   timej = rep(mestime, n)
   nmesy = nmesindiv*n
   
-  ## One longitudinal outcome: values inspired by depression in the application.
-  ## Indexing follows Eq. (10): beta2 multiplies x1 (binary), beta3 x2 (uniform).
+  ## One longitudinal outcome
   linPred = betas.fixed[1] + rep(b_int, each = nmesindiv) +
     (betas.fixed[2] + rep(b_slo, each = nmesindiv))*timej +
     betas.fixed[3]*bin + betas.fixed[4]*cts
@@ -116,21 +113,12 @@ gen.joint.cure.dgompertz = function(n, alpha, gammas, betas.fixed,
 }
 
 
-## 3. [True values: a scenario inspired by depression in the application]
-## Values below approximate Table 1 of Trabalho_Topicos_Avancados (8).
-## They define the simulation; they are not a refit with only one biomarker.
+## 3. [True values: first scenario inspired by depression in the application]
 alpha0 = c(-0.5, -0.17)
-
 gammas0 = rbind(c(-0.66, 0.66, -0.43, -0.66),
                 c(-2.32, 0.79,  0.72, -0.02))
-## Columns: gamma0, gamma1 (b_int), gamma2 (b_slo), psi (treatment)
-## gamma1/gamma2 use the depression associations gamma02/gamma12 from the application.
-
 betas.fixed0 = c(2.56, -0.03, -0.01, -0.01)
-## Order: beta0 (intercept), beta1 (time), beta2 (binary), beta3 (uniform)
-## Uniform effect (-0.01): scenario 1 in Dionisio's code, not an application estimate.
-
-sd.random0 = c(0.40, 0.40) # random intercept and slope (depression)
+sd.random0 = c(0.40, 0.40)
 rho0 = -0.08              # correlation between b_int and b_slo
 
 parameters = c(alpha0[1], gammas0[1, ], alpha0[2], gammas0[2, ],
